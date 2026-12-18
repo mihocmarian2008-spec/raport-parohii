@@ -1,0 +1,110 @@
+function extractLocalityName(data){
+ const addr=(data&&data.address)||{};
+ return (
+  addr.city||
+  addr.town||
+  addr.village||
+  addr.municipality||
+  addr.hamlet||
+  addr.suburb||
+  ""
+ );
+}
+
+async function detectLocalityByIP(){
+ const providers=[
+  async ()=>{
+   const r=await fetchWithTimeout("https://ipwho.is/",{headers:{"Accept":"application/json"}},5000);
+   if(!r.ok)throw new Error("ipwho");
+   const j=await r.json();
+   if(j.success===false)throw new Error("ipwho fail");
+   return j.city||j.region||"";
+  },
+  async ()=>{
+   const r=await fetchWithTimeout("https://ipapi.co/json/",{headers:{"Accept":"application/json"}},5000);
+   if(!r.ok)throw new Error("ipapi");
+   const j=await r.json();
+   return j.city||j.region||"";
+  }
+ ];
+ for(const fn of providers){
+  try{
+   const place=await fn();
+   if(place)return String(place).trim();
+  }catch(_e){}
+ }
+ return "";
+}
+
+function getGPS(silent=false){
+ const btn=document.querySelector(".gps-btn");
+ if(btn){btn.disabled=true;btn.textContent="…";}
+
+ const applyLocation=(value,statusText)=>{
+  cur.meta.location=value;
+  const inp=document.getElementById("location");
+  if(inp)inp.value=value;
+  setLocStatus(statusText);
+  save();
+ };
+
+ const fallbackIP=async reasonText=>{
+  setLocStatus(reasonText+" Încerc identificarea prin IP...");
+  const ipPlace=await detectLocalityByIP();
+  if(ipPlace){
+   applyLocation(ipPlace,"Localitate aproximativă (IP): "+ipPlace);
+   return true;
+  }
+  setLocStatus("Localizarea automată nu a reușit. Completează manual.");
+  return false;
+ };
+
+ if(!window.isSecureContext || !navigator.geolocation){
+  fallbackIP("Context nesecurizat sau GPS indisponibil.").then(ok=>{
+   if(!ok&&!silent)alert("GPS indisponibil pe această adresă. Deschide pe HTTPS/localhost sau completează manual.");
+  }).finally(()=>{
+   if(btn){btn.disabled=false;btn.textContent="📍 Localitate";}
+  });
+  return;
+ }
+
+ setLocStatus("Se caută locația GPS...");
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const lat=pos.coords.latitude;
+  const lon=pos.coords.longitude;
+  try{
+   const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=ro&zoom=14`;
+   const resp=await fetchWithTimeout(url,{headers:{"Accept":"application/json"}},7000);
+   if(!resp.ok)throw new Error("HTTP "+resp.status);
+   const json=await resp.json();
+   const place=extractLocalityName(json);
+   if(place){
+    applyLocation(place,`Localitate GPS: ${place} (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
+    return;
+   }
+   throw new Error("Fără nume localitate");
+  }catch(_err){
+   const ok=await fallbackIP(`GPS obținut (${lat.toFixed(4)}, ${lon.toFixed(4)}), dar numele localității a eșuat.`);
+   if(!ok){
+    applyLocation(`${lat.toFixed(5)}, ${lon.toFixed(5)}`,"Coordonate GPS salvate (fără nume localitate).");
+   }
+  }finally{
+   if(btn){btn.disabled=false;btn.textContent="📍 Localitate";}
+  }
+ },async err=>{
+  const reason=err.code===1
+   ?"Permisiunea GPS este blocată în browser/telefon."
+   :err.code===3
+    ?"GPS-ul a expirat (semnal slab)."
+    :"GPS indisponibil.";
+  const ok=await fallbackIP(reason);
+  if(!ok&&!silent){
+   alert(reason+" Poți completa manual localitatea.");
+  }
+  if(btn){btn.disabled=false;btn.textContent="📍 Localitate";}
+ },{
+  enableHighAccuracy:false,
+  timeout:15000,
+  maximumAge:300000
+ });
+}
