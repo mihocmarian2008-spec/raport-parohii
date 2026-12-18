@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="manifest" href="manifest.json">
+<title>Raport Verificare Parohii</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;padding:12px;background:#f3f4f6;color:#1f2937}
+.container{max-width:960px;margin:0 auto}
+.card{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.08);margin-bottom:16px}
+h1{margin:0 0 12px;color:#1e3a8a;font-size:21px}
+h2{background:#1e3a8a;color:#fff;padding:10px 14px;border-radius:8px;font-size:16px;margin:0 0 12px}
+.save-badge{font-size:12px;color:#059669;font-weight:700;background:#d1fae5;padding:4px 10px;border-radius:20px}
+.archive-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-bottom:16px}
+.archive-item{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fff;padding:8px 12px;border-radius:6px;border:1px solid #dbeafe;margin-top:6px;font-size:14px}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:5px;border:none;cursor:pointer;font-weight:600;margin-left:4px}
+.btn-edit{background:#2563eb;color:#fff}
+.btn-del{background:#dc2626;color:#fff}
+.btn-central{background:#7c3aed;color:#fff;padding:10px 14px;font-size:14px;border-radius:8px;border:none;font-weight:700;cursor:pointer;width:100%;margin-top:10px}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.meta-grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin-bottom:4px;font-size:13px;color:#374151}
+input[type=text],textarea{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:14px}
+textarea{min-height:55px;resize:vertical;margin-top:8px}
+.sub-card{border:1px solid #d1d5db;border-radius:8px;padding:12px;margin-bottom:10px;background:#fafafa}
+.sub-title{font-weight:700;font-size:15px;color:#111827;margin-bottom:8px}
+.status-group{display:flex;flex-wrap:wrap;gap:6px}
+.status-btn{border:1px solid #d1d5db;background:#fff;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;color:#374151}
+.status-btn[aria-pressed=true]{outline:2px solid #111827;outline-offset:1px}
+.st-fb{background:#065f46!important;border-color:#065f46!important;color:#fff!important}
+.st-bun{background:#d1fae5!important;border-color:#059669!important;color:#065f46!important}
+.st-sat{background:#dbeafe!important;border-color:#2563eb!important;color:#1e40af!important}
+.st-rem{background:#fef3c7!important;border-color:#d97706!important;color:#92400e!important}
+.st-nec{background:#fee2e2!important;border-color:#dc2626!important;color:#991b1b!important}
+.photo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.photo-label{display:inline-flex;align-items:center;gap:4px;background:#e5e7eb;color:#1f2937;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+.photo-label.camera-btn{background:#1e3a8a;color:#fff}
+.photo-label input{display:none}
+.photos-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:flex-start}
+.photo-box{position:relative;display:inline-flex;justify-content:center;align-items:center;max-width:100%}
+.photo-box img{height:140px;max-width:220px;width:auto;object-fit:contain;border-radius:6px;border:1px solid #ccc;display:block;background:#fff}
+.del-photo{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;font-weight:700}
+.actions-bar{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.btn-save-archive{background:#1e3a8a;color:#fff;border:none;padding:14px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+.btn-main{background:#059669;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+.btn-reset{background:#6b7280;color:#fff;border:none;padding:10px;border-radius:8px;font-size:13px;cursor:pointer;width:100%}
+.gps-row{display:flex;gap:6px}
+.gps-row input{min-width:0}
+.gps-btn{background:#4b5563;color:#fff;border:none;border-radius:6px;padding:0 12px;cursor:pointer;font-weight:600}
+#centralView{display:none}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+th,td{border:1px solid #9ca3af;padding:8px;text-align:left;vertical-align:top}
+th{background:#e5e7eb;font-weight:700}
+.parish-section{border-top:3px solid #1e3a8a;padding-top:16px;margin-top:24px;page-break-before:always}
+.central-item{border:1px solid #d1d5db;padding:8px;border-radius:6px;margin-bottom:8px;break-inside:avoid}
+.print-only-text{display:none}
+.empty{color:#6b7280;font-size:13px;padding:8px 0}
+button{font-family:inherit}
+.brand-print{display:none;text-align:center;margin:0 auto 12px;max-width:100%}.brand-print img{display:block;max-width:100%;max-height:38mm;object-fit:contain;margin:0 auto 5px}.brand-print .brand-name{font-size:15px;font-weight:700;color:#1f2937;text-align:center;margin:5px 0 12px}.brand-controls{border:1px dashed #94a3b8;border-radius:8px;padding:12px;margin-bottom:14px;background:#f8fafc}.brand-controls input[type=file]{display:block;margin:6px 0 10px;max-width:100%}.brand-preview{display:block;max-width:100%;max-height:100px;object-fit:contain;margin:8px 0}.developer-credit{text-align:right;color:#64748b;font-size:11px;font-weight:600;letter-spacing:.3px;margin:-5px 0 14px}
+.credit-footer{display:none;text-align:center;color:#64748b;font-size:10px;letter-spacing:.4px;margin-top:18px;padding:8px 0;border-top:1px solid #e5e7eb}
+.central-cover{min-height:250mm;padding:8mm 4mm 5mm;break-after:page;page-break-after:always}
+.central-cover .cover-kicker{color:#64748b;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700;margin-bottom:8px}
+.central-cover h1{font-size:25px;line-height:1.2;color:#1e3a8a;margin:0 0 8px}
+.central-cover .cover-subtitle{font-size:13px;color:#475569;margin-bottom:18px}
+.central-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.central-stat{border:1px solid #cbd5e1;border-radius:8px;padding:10px;text-align:center;background:#f8fafc}
+.central-stat strong{display:block;font-size:22px;color:#1e3a8a}
+.central-stat span{font-size:10px;color:#475569}
+.central-conclusions{border:1px solid #cbd5e1;border-left:4px solid #7c3aed;border-radius:6px;padding:12px;margin-top:14px}
+.central-conclusions h2{margin-bottom:8px}
+.central-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.central-photo-card{border:1px solid #d1d5db;border-radius:6px;padding:6px;break-inside:avoid;background:#fff}
+.central-photo-card img{display:block;width:100%;height:58mm;object-fit:contain;border:1px solid #ddd;border-radius:4px;padding:3px;background:#fff}
+.central-photo-caption{font-size:11px;font-weight:600;line-height:1.35;margin-top:5px;color:#334155}
+.export-actions{display:flex;gap:10px;flex:1;flex-wrap:wrap}
+.btn-word{background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:700;cursor:pointer;flex:1}
+.btn-pdf{background:#059669;color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:700;cursor:pointer;flex:1}
+.cover-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.cover-meta div{padding:8px;border:1px solid #dbeafe;border-radius:6px;background:#f8fafc;font-size:12px}
+@media print{
+ .brand-controls{display:none!important}
+ .brand-print{display:block!important}
+ .credit-footer{display:block;position:fixed;bottom:0;left:0;right:0;margin:0;background:#fff}
+ #checklistContainer{break-before:page;page-break-before:always}
+ .central-cover{min-height:0;height:265mm;padding:8mm 4mm 12mm;overflow:hidden}
+ .central-stat{background:#fff!important}
+ .central-conclusions{break-inside:avoid}
+ .central-photo-card img{height:48mm}
+ .central-photo-caption{font-size:9pt}
+}
+
+@page{size:A4 portrait;margin:8mm}
+
+@media print{
+ body{background:#fff;padding:0;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .container{max-width:none;width:100%}
+ .no-print{display:none!important}
+ .card{box-shadow:none;padding:0;margin:0;border-radius:0;background:#fff}
+ h1{font-size:20px;margin:0 0 10px;color:#000}
+ h2{background:#eee!important;color:#000!important;border:1px solid #999;page-break-after:avoid;break-after:avoid;padding:7px 10px;margin:0 0 5px;font-size:14px}
+ .sub-card{height:128mm;min-height:128mm;max-height:128mm;width:100%;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid;overflow:hidden;background:#fff;border:1px solid #999;border-radius:5px;padding:7mm;margin:0 0 3mm;display:flex;flex-direction:column}
+ .sub-card:nth-of-type(2n){break-after:page;page-break-after:always}
+ .sub-title{font-size:15px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #ccc;flex-shrink:0}
+ textarea{display:none}
+ .print-only-text{display:block;white-space:pre-wrap;font-size:12px;margin-top:6px;color:#000}
+ .note-print{padding:5px 0;overflow-wrap:anywhere}
+ input[type=text]{border:none;padding:0;font-weight:700}
+ .status-btn{display:none}
+ .st-fb,.st-bun,.st-sat,.st-rem,.st-nec{display:inline-block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .photos-grid{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:5mm;margin-top:8px;max-height:82mm;overflow:hidden}
+ .photo-box{flex:0 1 47%;width:47%;max-width:47%;height:78mm;display:flex;justify-content:center;align-items:center;overflow:hidden;border:1px solid #ddd;border-radius:4px;padding:2mm;break-inside:avoid}
+ .photo-box img{display:block;width:auto;height:auto;max-width:100%;max-height:74mm;object-fit:contain;border:none;border-radius:3px}
+ .parish-section{break-before:page;page-break-before:always}
+ #checklistContainer{break-before:page;page-break-before:always}
+ table{font-size:11px}
+ .credit-footer{font-size:9px}
+ th,td{padding:5px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="editorView">
+<div class="archive-box no-print">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<strong>📂 Parohii salvate în acest tur (<span id="archiveCount">0</span>)</strong>
+<span class="save-badge" id="saveStatus">✓ Auto-save activ</span>
+</div>
+<div id="archiveList"></div>
+<button type="button" class="btn-central" id="btnOpenCentral" style="display:none" onclick="openCentral()">📊 Vezi Raportul General Centralizat (Toate Parohiile)</button>
+</div>
+<div class="card">
+<div class="brand-controls no-print">
+ <strong>Antetul raportului</strong>
+ <label for="brandImageInput">Încarcă imaginea antetului (siglă / antet instituțional)</label>
+ <input type="file" id="brandImageInput" accept="image/*" onchange="handleBrandUpload(event)">
+ <label for="protopopiatInput">Protopopiat</label>
+ <input type="text" id="protopopiatInput" value="Protopopiatul Suceava I" placeholder="Ex: Protopopiatul Suceava I" oninput="saveBrandSettings()">
+ <img id="brandPreview" class="brand-preview" alt="Previzualizare antet" style="display:none">
+ <button type="button" class="btn-sm btn-del" onclick="removeBrandImage()">Elimină imaginea antetului</button>
+ <div class="empty">Antetul și denumirea protopopiatului vor apărea la începutul raportului tipărit.</div>
+</div>
+<div class="brand-print" id="brandPrintBlock">
+ <img id="brandPrintImage" alt="Antet">
+ <div class="brand-name" id="brandPrintName">Protopopiatul Suceava I</div>
+</div>
+<h1 id="formHeaderTitle">Raport Parohia</h1>
+<div class="developer-credit">Dezvoltat de MDM</div>
+<div class="meta-grid">
+<div><label for="parish">Parohia / Unitatea de cult</label><input type="text" id="parish" placeholder="Ex: Parohia Buna Vestire" oninput="saveMeta()"></div>
+<div><label for="priest">Preot Paroh</label><input type="text" id="priest" placeholder="Nume și prenume" oninput="saveMeta()"></div>
+<div><label for="location">Localitate / Loc</label><div class="gps-row"><input type="text" id="location" placeholder="Localitatea sau zona" oninput="saveMeta()"><button type="button" class="gps-btn no-print" onclick="getGPS()">📍 Localitate</button></div></div>
+<div><label for="inspector">Data completării raportului</label><input type="text" id="inspector" readonly aria-label="Data completării raportului"></div>
+</div>
+</div>
+<div id="checklistContainer"></div>
+<div class="card actions-bar no-print">
+<button type="button" class="btn-save-archive" onclick="saveToArchive()">💾 Salvează Parohia în Arhivă &amp; Pregătește Următoarea</button>
+<button type="button" class="btn-main" onclick="window.print()">📄 Exportă PDF doar Parohia Curentă</button>
+<button type="button" class="btn-reset" onclick="clearCurrent()">🧹 Golește formularul curent (fără a șterge arhiva)</button>
+</div>
+<div class="credit-footer">Dezvoltat de MDM</div>
+</div>
+<div id="centralView">
+<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap">
+<button type="button" class="btn-save-archive" style="flex:1" onclick="closeCentral()">⬅️ Înapoi la formularul de teren</button>
+<div class="export-actions">
+<button type="button" class="btn-word" onclick="exportCentralWord()">📝 Descarcă document Word</button>
+<button type="button" class="btn-pdf" onclick="printCentralPDF()">📄 Salvează raportul general PDF</button>
+</div>
+<button type="button" class="btn-reset" onclick="clearArchive()">🗑️ Șterge toată arhiva (Final de campanie)</button>
+</div>
+<div class="card" id="centralContent"></div>
+<div class="credit-footer">Dezvoltat de MDM</div>
+</div>
+</div>
+<script>
+"use strict";
+
+const DATA_DEF=[
+ ["1. Biserica",[
+  ["1a","1.a Naos"],
+  ["1b","1.b Strana cântăreț"],
+  ["1c","1.c Altar"],
+  ["1d","1.d Candele"],
+  ["1e","1.e Sfânta Masă"],
+  ["1f","1.f Proscomidier"],
+  ["1g","1.g Paraclisier"],
+  ["1h","1.h Trusa Botez"],
+  ["1i","1.i Circulare"],
+  ["1j","1.j Predici"],
+  ["1k","1.k Colportaj"]
+ ]],
+ ["2. Curte",[
+  ["2a","2.a Afișier și Program Liturgic"],
+  ["2b","2.b Poartă"],
+  ["2c","2.c Curte"]
+ ]],
+ ["3. Clopotniță",[
+  ["3a","3.a Interior"],
+  ["3b","3.b Exterior"]
+ ]],
+ ["4. Casa parohială",[
+  ["4a","4.a Plăcuță de identificare"],
+  ["4b","4.b Poarta"],
+  ["4c","4.c Imobilul"],
+  ["4e","4.e Curtea"],
+  ["4f","4.f Anexe"]
+ ]],
+ ["5. Cimitir",[
+  ["5a","5.a Poartă"],
+  ["5b","5.b Plăcuță de identificare"],
+  ["5c","5.c Gard"],
+  ["5d","5.d Spațiu de depozitare gunoi"],
+  ["5e","5.e Aspectul cimitirului"]
+ ]]
+];
+
+const STATUSES=[
+ ["🌟 Foarte bun","st-fb"],
+ ["✅ Bun / Conform","st-bun"],
+ ["ℹ️ Satisfăcător","st-sat"],
+ ["⚠️ Necesită remediere","st-rem"],
+ ["❌ Necorespunzător","st-nec"]
+];
+
+const STORE_ARCH="archV5";
+const STORE_CUR="curV5";
+const STORE_BRAND="reportBrandV1";
+let brandSettings={protopopiat:"Protopopiatul Suceava I",image:""};
+
+function todayDateRo(){
+ const d=new Date();
+ const dd=String(d.getDate()).padStart(2,"0");
+ const mm=String(d.getMonth()+1).padStart(2,"0");
+ const yyyy=d.getFullYear();
+ return `${dd}.${mm}.${yyyy}`;
+}
+
+function freshRecord(){
+ return {
+  id:null,
+  meta:{
+   parish:"",
+   priest:"",
+   location:"",
+   inspector:todayDateRo()
+  },
+  items:{}
+ };
+}
+
+let cur=freshRecord();
+let arch=[];
+
+function mk(tag,className,text){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(text!==undefined&&text!==null)el.textContent=String(text);
+ return el;
+}
+
+function updateReportTitle(){
+ const title=document.getElementById("formHeaderTitle");
+ if(!title)return;
+ const parishName=(cur.meta.parish||"").trim();
+ title.textContent=parishName?"Raport Parohia "+parishName:"Raport Parohia";
+}
+
+const APP_DB_NAME="RaportParohiiMDM_DB";
+const APP_DB_VERSION=1;
+let appDbPromise=null;
+let saveErrorShown=false;
+
+function openAppDB(){
+ if(!("indexedDB" in window))return Promise.reject(new Error("IndexedDB indisponibil"));
+ if(!appDbPromise){
+  appDbPromise=new Promise((resolve,reject)=>{
+   const request=indexedDB.open(APP_DB_NAME,APP_DB_VERSION);
+   request.onupgradeneeded=()=>{
+    const db=request.result;
+    if(!db.objectStoreNames.contains("data"))db.createObjectStore("data");
+   };
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||new Error("Nu s-a putut deschide baza de date"));
+  });
+ }
+ return appDbPromise;
+}
+
+function dbGet(key){
+ return openAppDB().then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction("data","readonly");
+  const req=tx.objectStore("data").get(key);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ }));
+}
+
+function dbSetMany(entries){
+ return openAppDB().then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction("data","readwrite");
+  const store=tx.objectStore("data");
+  entries.forEach(([key,value])=>store.put(value,key));
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error||new Error("Salvarea a fost întreruptă"));
+ }));
+}
+
+function save(){
+ const badge=document.getElementById("saveStatus");
+ dbSetMany([["appData",{cur,arch}],["brandSettings",brandSettings]])
+  .then(()=>{
+   if(badge)badge.textContent="✓ Salvat "+new Date().toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  })
+  .catch(err=>{
+   console.error(err);
+   if(badge)badge.textContent="⚠ Eroare la salvare";
+   if(!saveErrorShown){
+    saveErrorShown=true;
+    alert("Nu s-au putut salva datele în memoria extinsă a browserului. Exportă raportul Word/PDF și verifică spațiul disponibil pe dispozitiv.");
+   }
+  });
+}
+
+async function loadBrandSettings(){
+ try{
+  let saved=await dbGet("brandSettings");
+  if(!saved){
+   saved=JSON.parse(localStorage.getItem(STORE_BRAND)||"null");
+   if(saved)await dbSetMany([["brandSettings",saved]]);
+  }
+  if(saved&&typeof saved==="object")brandSettings={...brandSettings,...saved};
+  try{localStorage.removeItem(STORE_BRAND);}catch(_e){}
+ }catch(e){
+  try{
+   const saved=JSON.parse(localStorage.getItem(STORE_BRAND)||"null");
+   if(saved)brandSettings={...brandSettings,...saved};
+  }catch(_e){}
+ }
+ const field=document.getElementById("protopopiatInput");
+ if(field)field.value=brandSettings.protopopiat||"";
+ updateBrandPreview();
+}
+
+function saveBrandSettings(){
+ const field=document.getElementById("protopopiatInput");
+ if(field)brandSettings.protopopiat=field.value;
+ dbSetMany([["brandSettings",brandSettings]])
+  .catch(e=>{
+   console.error(e);
+   alert("Nu s-au putut salva setările antetului. Încearcă o imagine mai mică.");
+  });
+ updateBrandPreview();
+}
+
+function updateBrandPreview(){
+ const preview=document.getElementById("brandPreview");
+ const printImage=document.getElementById("brandPrintImage");
+ const name=document.getElementById("brandPrintName");
+ if(preview){preview.src=brandSettings.image||"";preview.style.display=brandSettings.image?"block":"none";}
+ if(printImage){printImage.src=brandSettings.image||"";printImage.style.display=brandSettings.image?"block":"none";}
+ if(name)name.textContent=brandSettings.protopopiat||"";
+}
+
+function handleBrandUpload(event){
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Te rog să alegi un fișier imagine.");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const maxW=1800,maxH=500,scale=Math.min(1,maxW/img.width,maxH/img.height);
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   brandSettings.image=canvas.toDataURL("image/jpeg",0.82);
+   saveBrandSettings();
+  };
+  img.onerror=()=>alert("Imaginea nu a putut fi citită.");
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+
+function removeBrandImage(){
+ brandSettings.image="";
+ const input=document.getElementById("brandImageInput");
+ if(input)input.value="";
+ saveBrandSettings();
+}
+
+async function init(){
+ try{
+  const stored=await dbGet("appData");
+  if(stored&&Array.isArray(stored.arch)){
+   arch=stored.arch;
+   if(stored.cur&&stored.cur.meta&&stored.cur.items)cur=stored.cur;
+  }else{
+   try{const a=JSON.parse(localStorage.getItem(STORE_ARCH)||"[]");if(Array.isArray(a))arch=a;}catch(e){arch=[];}
+   try{const c=JSON.parse(localStorage.getItem(STORE_CUR)||"null");if(c&&c.meta&&c.items)cur=c;}catch(e){}
+   await dbSetMany([["appData",{cur,arch}]]);
+   try{localStorage.removeItem(STORE_ARCH);localStorage.removeItem(STORE_CUR);}catch(_e){}
+  }
+ }catch(e){
+  console.error("IndexedDB indisponibil",e);
+  try{const a=JSON.parse(localStorage.getItem(STORE_ARCH)||"[]");if(Array.isArray(a))arch=a;}catch(_e){arch=[];}
+  try{const c=JSON.parse(localStorage.getItem(STORE_CUR)||"null");if(c&&c.meta&&c.items)cur=c;}catch(_e){}
+ }
+ if(!cur.id&&!cur.meta.parish&&!cur.meta.priest&&!cur.meta.location){
+  cur.meta.inspector=todayDateRo();
+ }
+ await loadBrandSettings();
+ syncInputs();
+ renderChecklist();
+ renderArch();
+ // Cere permisiunea de localizare și completează automat localitatea doar dacă lipsește.
+ if(!cur.meta.location) getGPS(true);
+ if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(err=>console.error("SW error:",err));
+ }
+}
+
+function syncInputs(){
+ ["parish","priest","location","inspector"].forEach(k=>{
+  document.getElementById(k).value=cur.meta[k]||"";
+ });
+ updateReportTitle();
+}
+
+function saveMeta(){
+ ["parish","priest","location","inspector"].forEach(k=>{
+  cur.meta[k]=document.getElementById(k).value;
+ });
+ updateReportTitle();
+ save();
+ renderArch();
+}
+
+function extractLocalityName(data){
+ const addr=(data&&data.address)||{};
+ return (
+  addr.city||
+  addr.town||
+  addr.village||
+  addr.municipality||
+  addr.suburb||
+  addr.county||
+  (data&&data.display_name?String(data.display_name).split(",")[0].trim():"")
+ );
+}
+
+function getGPS(silent=false){
+ if(!navigator.geolocation){
+  if(!silent)alert("Browserul nu permite localizarea GPS.");
+  return;
+ }
+ const btn=document.querySelector(".gps-btn");
+ btn.disabled=true;
+ btn.textContent="…";
+
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const lat=pos.coords.latitude;
+  const lon=pos.coords.longitude;
+  try{
+   const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=ro&zoom=14`;
+   const resp=await fetch(url,{headers:{"Accept":"application/json"}});
+   if(!resp.ok)throw new Error("Eroare la identificarea localității");
+   const json=await resp.json();
+   const place=extractLocalityName(json);
+   if(place){
+    cur.meta.location=place;
+    document.getElementById("location").value=place;
+    save();
+   }else{
+    if(!silent)alert("Nu s-a putut identifica numele localității. Poți scrie manual localitatea.");
+   }
+  }catch(_err){
+   if(!silent)alert("Nu s-a putut obține numele localității (verifică conexiunea la internet sau completează manual localitatea).");
+  }finally{
+   btn.disabled=false;
+   btn.textContent="📍 Localitate";
+  }
+ },err=>{
+  btn.disabled=false;
+  btn.textContent="📍 Localitate";
+  if(!silent)alert(
+   err.code===1
+    ?"Accesul la locație a fost refuzat. Permite accesul la locație în browser."
+    :"Nu s-a putut obține locația. Verifică locația pe telefon."
+  );
+ },{
+  enableHighAccuracy:true,
+  timeout:12000,
+  maximumAge:60000
+ });
+}
+
+function itemData(id){
+ if(!cur.items[id]){
+  cur.items[id]={status:"",note:"",photos:[]};
+ }
+ return cur.items[id];
+}
+
+async function handlePhotoFiles(fileList,d){
+ for(const f of Array.from(fileList||[])){
+  if(!f.type.startsWith("image/"))continue;
+  try{
+   const data=await compressImage(f);
+   d.photos.push(data);
+  }catch(e){
+   alert("Nu s-a putut încărca fotografia: "+f.name);
+  }
+ }
+ save();
+ renderChecklist();
+}
+
+function renderChecklist(){
+ const root=document.getElementById("checklistContainer");
+ root.innerHTML="";
+
+ DATA_DEF.forEach(([section,items])=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const h=document.createElement("h2");
+  h.textContent=section;
+  card.appendChild(h);
+
+  items.forEach(([id,label])=>{
+   const d=itemData(id);
+   const sub=document.createElement("div");
+   sub.className="sub-card";
+
+   const title=document.createElement("div");
+   title.className="sub-title";
+   title.textContent=label;
+   sub.appendChild(title);
+
+   const group=document.createElement("div");
+   group.className="status-group no-print";
+
+   STATUSES.forEach(([txt,cls])=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="status-btn "+cls;
+    b.textContent=txt;
+    b.setAttribute("aria-pressed",String(d.status===cls));
+    b.onclick=()=>{
+     d.status=d.status===cls?"":cls;
+     save();
+     renderChecklist();
+    };
+    group.appendChild(b);
+   });
+   sub.appendChild(group);
+
+   if(d.status){
+    const status=STATUSES.find(x=>x[1]===d.status);
+    const printed=document.createElement("div");
+    printed.className="print-only-text";
+    printed.textContent="Stare: "+(status?status[0]:"Neselectată");
+    sub.appendChild(printed);
+   }
+
+   const note=document.createElement("textarea");
+   note.className="no-print";
+   note.placeholder="Observații / măsuri propuse…";
+   note.value=d.note||"";
+   note.addEventListener("input",()=>{
+    d.note=note.value;
+    let p=sub.querySelector(".note-print");
+    if(!p){
+     p=document.createElement("div");
+     p.className="print-only-text note-print";
+     sub.appendChild(p);
+    }
+    p.textContent=d.note?"Observații: "+d.note:"";
+    save();
+   });
+   sub.appendChild(note);
+
+   const notePrint=document.createElement("div");
+   notePrint.className="print-only-text note-print";
+   notePrint.textContent=d.note?"Observații: "+d.note:"";
+   sub.appendChild(notePrint);
+
+   const photoActions=document.createElement("div");
+   photoActions.className="photo-actions no-print";
+
+   const camLabel=document.createElement("label");
+   camLabel.className="photo-label camera-btn";
+   camLabel.textContent="📸 Foto din cameră";
+   const camInput=document.createElement("input");
+   camInput.type="file";
+   camInput.accept="image/*";
+   camInput.setAttribute("capture","environment");
+   camInput.addEventListener("change",()=>handlePhotoFiles(camInput.files,d));
+   camLabel.appendChild(camInput);
+
+   const galLabel=document.createElement("label");
+   galLabel.className="photo-label";
+   galLabel.textContent="🖼️ Din galerie";
+   const galInput=document.createElement("input");
+   galInput.type="file";
+   galInput.accept="image/*";
+   galInput.multiple=true;
+   galInput.addEventListener("change",()=>handlePhotoFiles(galInput.files,d));
+   galLabel.appendChild(galInput);
+
+   photoActions.append(camLabel,galLabel);
+   sub.appendChild(photoActions);
+
+   const photos=document.createElement("div");
+   photos.className="photos-grid";
+
+   (d.photos||[]).forEach((src,index)=>{
+    const box=document.createElement("div");
+    box.className="photo-box";
+
+    const img=document.createElement("img");
+    img.src=src;
+    img.alt="Fotografie "+label;
+    box.appendChild(img);
+
+    const del=document.createElement("button");
+    del.type="button";
+    del.className="del-photo no-print";
+    del.textContent="×";
+    del.title="Șterge fotografia";
+    del.onclick=()=>{
+     d.photos.splice(index,1);
+     save();
+     renderChecklist();
+    };
+    box.appendChild(del);
+    photos.appendChild(box);
+   });
+
+   sub.appendChild(photos);
+   card.appendChild(sub);
+  });
+
+  root.appendChild(card);
+ });
+}
+
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=reject;
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=reject;
+   img.onload=()=>{
+    const max=1200;
+    const scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(img.width*scale);
+    canvas.height=Math.round(img.height*scale);
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL("image/jpeg",0.68));
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+
+function renderArch(){
+ document.getElementById("archiveCount").textContent=arch.length;
+ const list=document.getElementById("archiveList");
+ list.innerHTML="";
+ document.getElementById("btnOpenCentral").style.display=arch.length?"block":"none";
+
+ if(!arch.length){
+  const p=document.createElement("div");
+  p.className="empty";
+  p.textContent="Nu există încă parohii salvate.";
+  list.appendChild(p);
+  return;
+ }
+
+ arch.forEach((r,i)=>{
+  const row=document.createElement("div");
+  row.className="archive-item";
+
+  const info=document.createElement("span");
+  info.textContent=(i+1)+". "+(r.meta.parish||"Parohie fără denumire")+" — "+(r.meta.inspector||"Fără dată/inspector");
+
+  const actions=document.createElement("span");
+  const edit=document.createElement("button");
+  edit.className="btn-sm btn-edit";
+  edit.textContent="Editează";
+  edit.onclick=()=>loadArchive(r.id);
+
+  const del=document.createElement("button");
+  del.className="btn-sm btn-del";
+  del.textContent="Șterge";
+  del.onclick=()=>deleteArchive(r.id);
+
+  actions.append(edit,del);
+  row.append(info,actions);
+  list.appendChild(row);
+ });
+}
+
+function saveToArchive(){
+ saveMeta();
+ if(!cur.meta.parish.trim()&&!confirm("Nu ai completat denumirea parohiei. Salvezi oricum?"))return;
+
+ if(cur.id){
+  const idx=arch.findIndex(x=>x.id===cur.id);
+  if(idx>=0)arch[idx]=JSON.parse(JSON.stringify(cur));
+  else arch.push(JSON.parse(JSON.stringify(cur)));
+ }else{
+  cur.id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
+  arch.push(JSON.parse(JSON.stringify(cur)));
+ }
+
+ save();
+ renderArch();
+ cur=freshRecord();
+ syncInputs();
+ renderChecklist();
+ save();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function loadArchive(id){
+ const found=arch.find(x=>x.id===id);
+ if(!found)return;
+ if(!confirm("Încarci această parohie pentru editare? Modificările nesalvate din formularul curent vor fi înlocuite."))return;
+ cur=JSON.parse(JSON.stringify(found));
+ syncInputs();
+ renderChecklist();
+ save();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteArchive(id){
+ const found=arch.find(x=>x.id===id);
+ if(!found)return;
+ if(!confirm("Ștergi definitiv „"+(found.meta.parish||"Parohie fără denumire")+"” din arhivă?"))return;
+ arch=arch.filter(x=>x.id!==id);
+ if(cur.id===id){
+  cur=freshRecord();
+  syncInputs();
+  renderChecklist();
+ }
+ save();
+ renderArch();
+}
+
+
+function clearCurrent(){
+ if(!confirm("Golești formularul curent? Parohiile deja salvate în arhivă nu vor fi șterse."))return;
+ cur=freshRecord();
+ syncInputs();
+ renderChecklist();
+ save();
+ if(!cur.meta.location)getGPS(true);
+}
+
+function clearArchive(){
+ if(!confirm("Ștergi definitiv toate parohiile salvate în arhivă? Această acțiune nu poate fi anulată."))return;
+ arch=[];
+ if(cur.id)cur=freshRecord();
+ save();
+ renderArch();
+ renderChecklist();
+}
+
+function openCentral(){
+ renderCentral();
+ document.getElementById("editorView").style.display="none";
+ document.getElementById("centralView").style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function closeCentral(){
+ document.getElementById("centralView").style.display="none";
+ document.getElementById("editorView").style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function allReportRecords(){
+ const records=arch.map(r=>JSON.parse(JSON.stringify(r)));
+ if(cur && (cur.meta.parish||"").trim() && !records.some(r=>r.id&&r.id===cur.id)){
+  records.push(JSON.parse(JSON.stringify(cur)));
+ }
+ return records;
+}
+
+function statusLabel(status){
+ const found=STATUSES.find(x=>x[1]===status);
+ return found?found[0]:"Neevaluat";
+}
+
+function renderCentral(){
+ const root=document.getElementById("centralContent");
+ const records=allReportRecords();
+ root.innerHTML="";
+ const cover=mk("div","central-cover");
+ cover.appendChild(mk("div","cover-kicker","Raport centralizat de verificare"));
+ cover.appendChild(mk("h1","", "Raport general – verificarea parohiilor"));
+ cover.appendChild(mk("div","cover-subtitle",brandSettings.protopopiat||""));
+ const meta=mk("div","cover-meta");
+ const totalItems=records.reduce((n,r)=>n+DATA_DEF.reduce((m,s)=>m+s[1].length,0),0);
+ const totalPhotos=records.reduce((n,r)=>n+Object.values(r.items||{}).reduce((m,d)=>m+((d.photos||[]).length),0),0);
+ [
+  ["Parohii incluse",records.length],
+  ["Puncte de verificare",totalItems*records.length],
+  ["Fotografii",totalPhotos],
+  ["Data generării",todayDateRo()]
+ ].forEach(([k,v])=>{
+  const cell=mk("div");
+  cell.append(mk("strong","",k),mk("div","",String(v)));
+  meta.appendChild(cell);
+ });
+ cover.appendChild(meta);
+ root.appendChild(cover);
+
+ if(!records.length){
+  root.appendChild(mk("p","empty","Nu există parohii salvate pentru raportul centralizat."));
+  return;
+ }
+
+ records.forEach((r,index)=>{
+  const section=mk("section","parish-section");
+  section.appendChild(mk("h1","",`${index+1}. ${r.meta.parish||"Parohie fără denumire"}`));
+  const details=mk("div","cover-meta");
+  [
+   ["Preot paroh",r.meta.priest||"—"],
+   ["Localitate",r.meta.location||"—"],
+   ["Data completării",r.meta.inspector||"—"]
+  ].forEach(([k,v])=>{
+   const cell=mk("div");
+   cell.append(mk("strong","",k),mk("div","",v));
+   details.appendChild(cell);
+  });
+  section.appendChild(details);
+
+  DATA_DEF.forEach(([heading,items])=>{
+   section.appendChild(mk("h2","",heading));
+   const table=mk("table");
+   const thead=mk("thead");
+   const hr=mk("tr");
+   ["Element verificat","Stare","Observații","Fotografii"].forEach(t=>hr.appendChild(mk("th","",t)));
+   thead.appendChild(hr);table.appendChild(thead);
+   const tbody=mk("tbody");
+   items.forEach(([id,label])=>{
+    const d=(r.items||{})[id]||{};
+    const tr=mk("tr");
+    [label,statusLabel(d.status),d.note||"",(d.photos||[]).length?String(d.photos.length):"—"].forEach(v=>tr.appendChild(mk("td","",v)));
+    tbody.appendChild(tr);
+   });
+   table.appendChild(tbody);section.appendChild(table);
+  });
+
+  const photos=[];
+  DATA_DEF.forEach(([heading,items])=>items.forEach(([id,label])=>{
+   const d=(r.items||{})[id]||{};
+   (d.photos||[]).forEach(src=>photos.push({src,label,heading}));
+  }));
+  if(photos.length){
+   section.appendChild(mk("h2","","Fotografii"));
+   const grid=mk("div","central-photos");
+   photos.forEach(p=>{
+    const card=mk("div","central-photo-card");
+    const img=document.createElement("img");img.src=p.src;img.alt=p.label;
+    card.appendChild(img);
+    card.appendChild(mk("div","central-photo-caption",p.heading+" – "+p.label));
+    grid.appendChild(card);
+   });
+   section.appendChild(grid);
+  }
+  root.appendChild(section);
+ });
+}
+
+function exportCentralWord(){
+ renderCentral();
+ const content=document.getElementById("centralContent").innerHTML;
+ const style=`<style>
+ body{font-family:Arial,sans-serif;color:#222;font-size:10pt}
+ h1{color:#1e3a8a}h2{background:#e5e7eb;padding:7px}
+ table{width:100%;border-collapse:collapse;margin:10px 0}
+ th,td{border:1px solid #999;padding:6px;text-align:left;vertical-align:top}
+ th{background:#eee}.parish-section{page-break-before:always}
+ .central-cover{page-break-after:always}.central-photos{display:flex;flex-wrap:wrap;gap:10px}
+ .central-photo-card{width:30%;margin-bottom:10px}.central-photo-card img{width:100%;height:180px;object-fit:contain}
+ </style>`;
+ const html=`<!DOCTYPE html><html><head><meta charset="utf-8">${style}</head><body>${content}</body></html>`;
+ const blob=new Blob(["\ufeff",html],{type:"application/msword"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="Raport_general_verificare_parohii.doc";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function printCentralPDF(){
+ renderCentral();
+ document.getElementById("editorView").style.display="none";
+ document.getElementById("centralView").style.display="block";
+ window.print();
+}
+
+window.addEventListener("afterprint",()=>{
+ if(document.getElementById("centralContent") && document.getElementById("centralContent").children.length){
+  // Păstrează vizualizarea centralizată dacă utilizatorul a deschis-o explicit.
+ }
+});
+
+init();
+</script>
+</body>
+</html>
